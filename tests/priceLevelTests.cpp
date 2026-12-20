@@ -146,7 +146,7 @@ void test_middle_reduction_then_remove_head() {
 }
 
 void test_order_book_initializes_level_prices() {
-    OrderBook book(100, 3);
+    OrderBook book(100, 3, 1);
     require(book.first_price() == 100, "OrderBook first price is incorrect");
     require(book.level_count() == 3, "OrderBook level count is incorrect");
 
@@ -161,13 +161,13 @@ void test_order_book_initializes_level_prices() {
 void test_order_book_rejects_invalid_ranges() {
     const Price max_price = std::numeric_limits<Price>::max();
 
-    OrderBook top_of_range(max_price, 1);
+    OrderBook top_of_range(max_price, 1, 1);
     require(top_of_range.bid_level(max_price).price == max_price,
             "the highest price should be a valid level");
 
     const auto rejects = [](Price first_price, std::size_t level_count) {
         try {
-            OrderBook book(first_price, level_count);
+            OrderBook book(first_price, level_count, 1);
         } catch (const std::invalid_argument&) {
             return true;
         }
@@ -227,9 +227,12 @@ void test_invalid_pushes_are_rejected() {
 }
 
 void test_wrong_level_operations_are_rejected() {
-    OrderBook book(100, 2);
-    PriceLevel& bid = book.bid_level(100);
-    PriceLevel& ask = book.ask_level(100);
+    PriceLevel bid;
+    bid.price = 100;
+    bid.side = Side::Buy;
+    PriceLevel ask;
+    ask.price = 100;
+    ask.side = Side::Sell;
     Order order{1, 100, 10, Side::Buy};
     require(bid.push_back(&order), "bid push was rejected");
 
